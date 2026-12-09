@@ -6,7 +6,7 @@
 ---
 
 ## Шаг 1. Загрузить проект на GitHub
-> ✅ **Уже сделано:** https://github.com/mimisbibis/roomshare (приватный репозиторий). Переходите к шагу 2.
+> ✅ **Уже сделано:** https://github.com/mimisbibis/roomshare (публичный репозиторий). Переходите к шагу 2.
 1. Зарегистрируйтесь на https://github.com.
 2. Нажмите **New repository**. Название — `roomshare`, галочки **не** ставьте и нажмите **Create repository**.
 3. В PowerShell на своём компьютере выполните (замените `ВАШ_GITHUB_ЛОГИН`):
@@ -25,13 +25,6 @@ https://www.pythonanywhere.com → **Pricing & signup** → **Create a Beginner 
 
 ## Шаг 3. Скачать проект и установить Django
 Откройте вкладку **Consoles** → **Bash** и выполните по очереди:
-> **Репозиторий приватный**, поэтому при `git clone` Git спросит логин и пароль. Пароль от GitHub здесь **не подойдёт**,
-> нужен токен: GitHub → Settings → Developer settings → Personal access tokens → **Fine-grained tokens** →
-> Generate new token → доступ только к репозиторию `roomshare`, права **Contents: Read-only**.
-> При запросе пароля вставьте этот токен.
-> Есть путь проще: сделать репозиторий публичным (GitHub → Settings репозитория → Change visibility),
-> тогда ни логин, ни токен не нужны.
-
 ```bash
 git clone https://github.com/mimisbibis/roomshare.git
 cd roomshare
