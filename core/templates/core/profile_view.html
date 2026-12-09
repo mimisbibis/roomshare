@@ -33,6 +33,26 @@
         </ul>
     {% endif %}
 
+    <h3>Способы связи</h3>
+    {% if can_see_contacts %}
+        {% if other.has_contacts %}
+            <div class="actions">
+                {% if other.telegram_url %}
+                    <a href="{{ other.telegram_url }}" target="_blank" rel="noopener" class="btn btn-tg">✈ Написать в Telegram</a>
+                {% elif other.telegram %}
+                    <p>Telegram: <strong>{{ other.telegram }}</strong></p>
+                {% endif %}
+            </div>
+            {% if other.other_contact %}
+                <p>Другой контакт: <strong>{{ other.other_contact }}</strong></p>
+            {% endif %}
+        {% else %}
+            <p class="muted">Пользователь не указал внешние контакты — можно общаться во встроенном чате.</p>
+        {% endif %}
+    {% else %}
+        <p class="muted">🔒 Контакты откроются после взаимного «Интересно».</p>
+    {% endif %}
+
     {% if other.user != user %}
     <div class="actions">
         {% if matched %}

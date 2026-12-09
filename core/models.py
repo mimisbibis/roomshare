@@ -60,6 +60,33 @@ class Profile(models.Model):
     ok_smoking = models.BooleanField('Сосед может курить', default=False)
     ok_pets = models.BooleanField('У соседа могут быть животные', default=True)
 
+    # --- Способы связи ---
+    telegram = models.CharField('Telegram (@ник или ссылка)', max_length=100, blank=True)
+    other_contact = models.CharField('Другой способ связи (телефон, VK и т.п.)', max_length=120, blank=True)
+    show_contacts_to_all = models.BooleanField(
+        'Показывать контакты всем (если выключено — только при взаимном интересе)',
+        default=False,
+    )
+
+    def telegram_url(self):
+        """Превращает '@ivan' или 't.me/ivan' в рабочую ссылку https://t.me/ivan."""
+        raw = self.telegram.strip()
+        if not raw:
+            return ''
+        # Убираем начало ссылки, если пользователь вставил её целиком
+        for prefix in ('https://t.me/', 'http://t.me/', 't.me/', '@'):
+            if raw.lower().startswith(prefix):
+                raw = raw[len(prefix):]
+        raw = raw.strip('/ ')
+        # Оставляем только безопасные символы для ника Telegram
+        if raw and all(ch.isalnum() or ch == '_' for ch in raw):
+            return f'https://t.me/{raw}'
+        return ''
+
+    def has_contacts(self):
+        """Указал ли пользователь хоть какой-то способ связи."""
+        return bool(self.telegram.strip() or self.other_contact.strip())
+
     def __str__(self):
         return f'{self.name}, {self.age} ({self.city})'
 

@@ -5,7 +5,7 @@ from django.contrib.auth.models import User
 from django.db.models import Q
 from django.shortcuts import get_object_or_404, redirect, render
 
-from .forms import ProfileForm, RegisterForm, ReportForm
+from .forms import ProfileForm, RegisterForm, ReportForm, SearchFilterForm
 from .matching import calculate_score, is_suitable
 from .models import Like, Message, Profile
 
@@ -76,45 +76,88 @@ def profile_view(request, user_id):
     if has_profile(request.user) and other_user != request.user:
         score, reasons = calculate_score(request.user.profile, other)
 
+    matched = is_match(request.user, other_user)
+    can_see_contacts = (other_user == request.user) or other.show_contacts_to_all or matched
+
     return render(request, 'core/profile_view.html', {
         'other': other,
         'score': score,
         'reasons': reasons,
-        'matched': is_match(request.user, other_user),
+        'matched': matched,
+        'can_see_contacts': can_see_contacts,
     })
 
 
-# ---------- Подбор соседей ----------
+# ---------- Подбор и поиск соседей ----------
 
 @login_required
 def search(request):
-    """Список подходящих соседей, отсортированный по баллам."""
+    """Автоподбор по анкете или ручной поиск по выбранным фильтрам."""
     if not has_profile(request.user):
         messages.info(request, 'Сначала заполните анкету.')
         return redirect('profile_edit')
 
     me = request.user.profile
+    filter_form = SearchFilterForm(request.GET or None)
+    # Если пользователь указал хотя бы один фильтр — включаем режим ручного поиска
+    is_manual = any(value.strip() for value in request.GET.values())
 
-    # Тех, кого уже отметили («Интересно» или «Пропустить»), больше не показываем
-    already_marked = Like.objects.filter(from_user=request.user).values_list('to_user_id', flat=True)
+    if is_manual and filter_form.is_valid():
+        data = filter_form.cleaned_data
+        candidates = Profile.objects.exclude(user=request.user).filter(user__is_active=True)
 
-    candidates = (
-        Profile.objects
-        .exclude(user=request.user)
-        .exclude(user_id__in=already_marked)
-        .filter(user__is_active=True)  # заблокированных не показываем
-    )
+        if data.get('gender'):
+            candidates = candidates.filter(gender=data['gender'])
+        if data.get('age_min') is not None:
+            candidates = candidates.filter(age__gte=data['age_min'])
+        if data.get('age_max') is not None:
+            candidates = candidates.filter(age__lte=data['age_max'])
+        if data.get('budget_min') is not None:
+            candidates = candidates.filter(budget_max__gte=data['budget_min'])
+        if data.get('budget_max') is not None:
+            candidates = candidates.filter(budget_min__lte=data['budget_max'])
+        if data.get('has_flat'):
+            candidates = candidates.filter(has_flat=True)
+        if data.get('no_smoking'):
+            candidates = candidates.filter(smokes=False)
+        if data.get('no_pets'):
+            candidates = candidates.filter(has_pets=False)
 
-    results = []
-    for other in candidates:
-        if is_suitable(me, other):
+        city_q = (data.get('city') or '').strip().lower()
+        district_q = (data.get('district') or '').strip().lower()
+
+        results = []
+        for other in candidates:
+            # Город и район проверяем в Python, чтобы в SQLite не зависеть от регистра кириллицы
+            if city_q and city_q not in other.city.lower():
+                continue
+            if district_q and district_q not in other.district.lower():
+                continue
             score, reasons = calculate_score(me, other)
             results.append({'profile': other, 'score': score, 'reasons': reasons})
+    else:
+        # Автоматический подбор: скрываем тех, кого уже отметили
+        already_marked = Like.objects.filter(from_user=request.user).values_list('to_user_id', flat=True)
+        candidates = (
+            Profile.objects
+            .exclude(user=request.user)
+            .exclude(user_id__in=already_marked)
+            .filter(user__is_active=True)
+        )
+        results = []
+        for other in candidates:
+            if is_suitable(me, other):
+                score, reasons = calculate_score(me, other)
+                results.append({'profile': other, 'score': score, 'reasons': reasons})
 
     # Сортируем: у кого больше баллов — выше
     results.sort(key=lambda item: item['score'], reverse=True)
 
-    return render(request, 'core/search.html', {'results': results})
+    return render(request, 'core/search.html', {
+        'results': results,
+        'filter_form': filter_form,
+        'is_manual': is_manual,
+    })
 
 
 @login_required

@@ -2,12 +2,43 @@
 {% block title %}Подбор соседей{% endblock %}
 
 {% block content %}
-<h2>Подходящие соседи</h2>
+<h2>{% if is_manual %}Результаты поиска{% else %}Подходящие соседи{% endif %}</h2>
+
+<!-- Панель ручного поиска по параметрам -->
+<div class="card">
+    <form method="get" class="filter-form">
+        <div class="filter-grid">
+            <div><label>Город</label>{{ filter_form.city }}</div>
+            <div><label>Район</label>{{ filter_form.district }}</div>
+            <div><label>Пол</label>{{ filter_form.gender }}</div>
+            <div><label>Возраст от</label>{{ filter_form.age_min }}</div>
+            <div><label>Возраст до</label>{{ filter_form.age_max }}</div>
+            <div><label>Бюджет от (₽)</label>{{ filter_form.budget_min }}</div>
+            <div><label>Бюджет до (₽)</label>{{ filter_form.budget_max }}</div>
+        </div>
+        <div class="filter-checks">
+            <label>{{ filter_form.has_flat }} Только с жильём</label>
+            <label>{{ filter_form.no_smoking }} Не курит</label>
+            <label>{{ filter_form.no_pets }} Без животных</label>
+        </div>
+        <div class="actions">
+            <button type="submit" class="btn btn-small">Найти</button>
+            {% if is_manual %}
+                <a href="{% url 'search' %}" class="btn btn-outline btn-small">Сбросить (автоподбор)</a>
+            {% endif %}
+        </div>
+    </form>
+</div>
 
 {% if not results %}
     <div class="card">
-        <p>Пока никого не нашлось 😔 Попробуйте расширить бюджет или пожелания в
-        <a href="{% url 'profile_edit' %}">анкете</a>, или загляните позже.</p>
+        {% if is_manual %}
+            <p>По таким параметрам никого не нашлось 😔 Попробуйте ослабить фильтры или
+            <a href="{% url 'search' %}">вернуться к автоподбору</a>.</p>
+        {% else %}
+            <p>Пока никого не нашлось 😔 Попробуйте воспользоваться поиском выше, расширить пожелания в
+            <a href="{% url 'profile_edit' %}">анкете</a> или загляните позже.</p>
+        {% endif %}
     </div>
 {% endif %}
 
@@ -38,6 +69,9 @@
                     {% csrf_token %}
                     <button class="btn btn-outline">Пропустить</button>
                 </form>
+                {% if p.show_contacts_to_all and p.telegram_url %}
+                    <a href="{{ p.telegram_url }}" target="_blank" rel="noopener" class="btn btn-tg btn-small">✈ Telegram</a>
+                {% endif %}
             </div>
         </div>
         {% endwith %}

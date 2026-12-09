@@ -73,3 +73,50 @@ class ViewTests(TestCase):
         self.client.login(username='anna', password='pass12345')
         response = self.client.get('/search/')
         self.assertContains(response, 'maria')
+
+    def test_unique_email_on_register(self):
+        # Первая регистрация проходит
+        r1 = self.client.post('/register/', {
+            'username': 'user1',
+            'email': 'Test@Example.com',
+            'password1': 'StrongPass123!',
+            'password2': 'StrongPass123!',
+        })
+        self.assertEqual(r1.status_code, 302)
+        # Вторая с той же почтой (даже в другом регистре) — ошибка
+        r2 = self.client.post('/register/', {
+            'username': 'user2',
+            'email': 'test@example.com',
+            'password1': 'StrongPass123!',
+            'password2': 'StrongPass123!',
+        })
+        self.assertEqual(r2.status_code, 200)
+        self.assertContains(r2, 'На эту почту уже зарегистрирован аккаунт.')
+
+    def test_contacts_visibility_and_telegram_url(self):
+        anna = make_user('anna')
+        maria = make_user('maria', telegram='@maria_tg', show_contacts_to_all=False)
+        self.assertEqual(maria.profile.telegram_url(), 'https://t.me/maria_tg')
+
+        self.client.login(username='anna', password='pass12345')
+        # Пока нет матча — Telegram скрыт
+        r = self.client.get(f'/user/{maria.id}/')
+        self.assertNotContains(r, 'https://t.me/maria_tg')
+        self.assertContains(r, 'Контакты откроются после взаимного')
+
+        # Открываем контакты всем — теперь видно
+        maria.profile.show_contacts_to_all = True
+        maria.profile.save()
+        r = self.client.get(f'/user/{maria.id}/')
+        self.assertContains(r, 'https://t.me/maria_tg')
+
+    def test_manual_search_filters(self):
+        make_user('anna', city='Екатеринбург')
+        make_user('sergey', city='Москва', smokes=False)
+        make_user('smoker', city='Москва', smokes=True)
+        self.client.login(username='anna', password='pass12345')
+
+        # Ищем некурящих в Москве (в нижнем регистре)
+        r = self.client.get('/search/', {'city': 'москва', 'no_smoking': 'on'})
+        self.assertContains(r, 'sergey')
+        self.assertNotContains(r, 'smoker')

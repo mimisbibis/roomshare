@@ -5,8 +5,16 @@
 <div class="card wide">
     <div class="person-top">
         <h2>Чат с <a href="{% url 'profile_view' other.user.id %}">{{ other.name }}</a></h2>
-        <a href="{% url 'report' other.user.id %}" class="btn btn-danger btn-small">Пожаловаться</a>
+        <div class="actions">
+            {% if other.telegram_url %}
+                <a href="{{ other.telegram_url }}" target="_blank" rel="noopener" class="btn btn-tg btn-small">✈ Telegram</a>
+            {% endif %}
+            <a href="{% url 'report' other.user.id %}" class="btn btn-danger btn-small">Пожаловаться</a>
+        </div>
     </div>
+    {% if other.other_contact %}
+        <p class="muted">Контакт: {{ other.other_contact }}</p>
+    {% endif %}
 
     <!-- Сюда загружаются сообщения -->
     <div id="messages" class="messages">
