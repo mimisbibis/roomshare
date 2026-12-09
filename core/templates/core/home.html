@@ -1,0 +1,29 @@
+{% extends 'core/base.html' %}
+
+{% block content %}
+<section class="hero">
+    <h1>Снимайте жильё вместе — платите меньше</h1>
+    <p>Найдите соседа с похожими привычками и бюджетом и поделите аренду пополам.</p>
+    {% if user.is_authenticated %}
+        <a href="{% url 'search' %}" class="btn">Найти соседа</a>
+    {% else %}
+        <a href="{% url 'register' %}" class="btn">Начать</a>
+        <a href="{% url 'login' %}" class="btn btn-outline">У меня есть аккаунт</a>
+    {% endif %}
+</section>
+
+<section class="steps">
+    <div class="card">
+        <h3>1. Заполните анкету</h3>
+        <p>Город, бюджет, привычки и пожелания к соседу.</p>
+    </div>
+    <div class="card">
+        <h3>2. Смотрите подборку</h3>
+        <p>Мы посчитаем совместимость и покажем лучших кандидатов.</p>
+    </div>
+    <div class="card">
+        <h3>3. Общайтесь</h3>
+        <p>При взаимном интересе откроется чат.</p>
+    </div>
+</section>
+{% endblock %}

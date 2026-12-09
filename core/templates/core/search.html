@@ -1,0 +1,46 @@
+{% extends 'core/base.html' %}
+{% block title %}Подбор соседей{% endblock %}
+
+{% block content %}
+<h2>Подходящие соседи</h2>
+
+{% if not results %}
+    <div class="card">
+        <p>Пока никого не нашлось 😔 Попробуйте расширить бюджет или пожелания в
+        <a href="{% url 'profile_edit' %}">анкете</a>, или загляните позже.</p>
+    </div>
+{% endif %}
+
+<div class="grid">
+    {% for item in results %}
+        {% with p=item.profile %}
+        <div class="card person">
+            <div class="person-top">
+                <h3><a href="{% url 'profile_view' p.user.id %}">{{ p.name }}, {{ p.age }}</a></h3>
+                <span class="score">{{ item.score }}%</span>
+            </div>
+            <p class="muted">{{ p.city }}{% if p.district %}, {{ p.district }}{% endif %}</p>
+            <p>💰 {{ p.budget_min }}–{{ p.budget_max }} ₽/мес</p>
+            {% if p.has_flat %}<p class="tag">🔑 Есть жильё</p>{% endif %}
+
+            <ul class="reasons">
+                {% for reason in item.reasons %}
+                    <li>✔ {{ reason }}</li>
+                {% endfor %}
+            </ul>
+
+            <div class="actions">
+                <form action="{% url 'like' p.user.id %}" method="post">
+                    {% csrf_token %}
+                    <button class="btn">Интересно</button>
+                </form>
+                <form action="{% url 'skip' p.user.id %}" method="post">
+                    {% csrf_token %}
+                    <button class="btn btn-outline">Пропустить</button>
+                </form>
+            </div>
+        </div>
+        {% endwith %}
+    {% endfor %}
+</div>
+{% endblock %}

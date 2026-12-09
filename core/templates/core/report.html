@@ -1,0 +1,13 @@
+{% extends 'core/base.html' %}
+{% block title %}Жалоба{% endblock %}
+
+{% block content %}
+<div class="card form-card">
+    <h2>Жалоба на пользователя {{ target.username }}</h2>
+    <form method="post">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button type="submit" class="btn btn-danger">Отправить жалобу</button>
+    </form>
+</div>
+{% endblock %}

@@ -1,0 +1,1 @@
+{% for m in chat_messages %}<div class="msg {% if m.sender == user %}msg-mine{% endif %}"><div class="msg-text">{{ m.text }}</div><div class="msg-time">{{ m.created_at|date:"d.m H:i" }}</div></div>{% empty %}<p class="muted">Сообщений пока нет. Напишите первым!</p>{% endfor %}

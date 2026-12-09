@@ -1,0 +1,39 @@
+{% extends 'core/base.html' %}
+{% block title %}Чат с {{ other.name }}{% endblock %}
+
+{% block content %}
+<div class="card wide">
+    <div class="person-top">
+        <h2>Чат с <a href="{% url 'profile_view' other.user.id %}">{{ other.name }}</a></h2>
+        <a href="{% url 'report' other.user.id %}" class="btn btn-danger btn-small">Пожаловаться</a>
+    </div>
+
+    <!-- Сюда загружаются сообщения -->
+    <div id="messages" class="messages">
+        {% include 'core/_messages.html' %}
+    </div>
+
+    <form method="post" class="send-form">
+        {% csrf_token %}
+        <input type="text" name="text" placeholder="Напишите сообщение..." autocomplete="off" required autofocus>
+        <button type="submit" class="btn">Отправить</button>
+    </form>
+</div>
+
+<script>
+    // Простое автообновление: каждые 3 секунды просим у сервера свежий список сообщений
+    const box = document.getElementById('messages');
+    box.scrollTop = box.scrollHeight;  // прокручиваем вниз, к последним сообщениям
+    let lastHtml = '';  // что сервер прислал в прошлый раз
+
+    setInterval(async function () {
+        const response = await fetch("{% url 'chat_messages' other.user.id %}");
+        const html = await response.text();
+        if (lastHtml !== '' && html !== lastHtml) {  // пришло что-то новое
+            box.innerHTML = html;
+            box.scrollTop = box.scrollHeight;
+        }
+        lastHtml = html;
+    }, 3000);
+</script>
+{% endblock %}

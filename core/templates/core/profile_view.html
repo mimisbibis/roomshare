@@ -1,0 +1,50 @@
+{% extends 'core/base.html' %}
+{% block title %}{{ other.name }}{% endblock %}
+
+{% block content %}
+<div class="card wide">
+    <div class="person-top">
+        <h2>{{ other.name }}, {{ other.age }}</h2>
+        {% if score is not None %}<span class="score">{{ score }}%</span>{% endif %}
+    </div>
+    <p class="muted">{{ other.get_gender_display }} · {{ other.city }}{% if other.district %}, {{ other.district }}{% endif %}</p>
+
+    {% if other.about %}<p>{{ other.about|linebreaksbr }}</p>{% endif %}
+
+    <h3>Жильё и бюджет</h3>
+    <p>💰 Бюджет: {{ other.budget_min }}–{{ other.budget_max }} ₽/мес</p>
+    {% if other.has_flat %}
+        <p>🔑 Есть жильё{% if other.flat_price %} за {{ other.flat_price }} ₽/мес{% endif %}</p>
+        {% if other.flat_description %}<p>{{ other.flat_description|linebreaksbr }}</p>{% endif %}
+    {% endif %}
+
+    <h3>Привычки</h3>
+    <ul>
+        <li>Курение: {{ other.smokes|yesno:"курит,не курит" }}</li>
+        <li>Животные: {{ other.has_pets|yesno:"есть,нет" }}</li>
+        <li>Режим дня: {{ other.get_schedule_display }}</li>
+        <li>Чистоплотность: {{ other.cleanliness }} из 5</li>
+    </ul>
+
+    {% if reasons %}
+        <h3>Почему вы подходите друг другу</h3>
+        <ul class="reasons">
+            {% for reason in reasons %}<li>✔ {{ reason }}</li>{% endfor %}
+        </ul>
+    {% endif %}
+
+    {% if other.user != user %}
+    <div class="actions">
+        {% if matched %}
+            <a href="{% url 'chat' other.user.id %}" class="btn">Написать</a>
+        {% else %}
+            <form action="{% url 'like' other.user.id %}" method="post">
+                {% csrf_token %}
+                <button class="btn">Интересно</button>
+            </form>
+        {% endif %}
+        <a href="{% url 'report' other.user.id %}" class="btn btn-danger">Пожаловаться</a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

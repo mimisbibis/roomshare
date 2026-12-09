@@ -1,0 +1,20 @@
+{% extends 'core/base.html' %}
+{% block title %}Взаимные{% endblock %}
+
+{% block content %}
+<h2>Взаимный интерес</h2>
+
+{% if not profiles %}
+    <div class="card"><p>Пока нет взаимных отметок. Отмечайте «Интересно» в <a href="{% url 'search' %}">подборе</a>.</p></div>
+{% endif %}
+
+<div class="grid">
+    {% for p in profiles %}
+        <div class="card person">
+            <h3><a href="{% url 'profile_view' p.user.id %}">{{ p.name }}, {{ p.age }}</a></h3>
+            <p class="muted">{{ p.city }}{% if p.district %}, {{ p.district }}{% endif %}</p>
+            <a href="{% url 'chat' p.user.id %}" class="btn">💬 Открыть чат</a>
+        </div>
+    {% endfor %}
+</div>
+{% endblock %}
